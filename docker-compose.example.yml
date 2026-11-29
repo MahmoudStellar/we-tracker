@@ -1,0 +1,26 @@
+services:
+  we-tracker:
+    build: .
+    container_name: we-tracker
+    restart: unless-stopped
+    ports:
+      - "9080:80"
+    environment:
+      - FLARESOLVERR_URL=http://flaresolverr:8191/v1
+      - REFRESH_INTERVAL=600
+      - TZ=Africa/Cairo
+    volumes:
+      - ./data:/app/data
+      - ./html:/app/html
+    depends_on:
+      - flaresolverr
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    restart: unless-stopped
+    environment:
+      - LOG_LEVEL=info
+      - TZ=Africa/Cairo
+    ports:
+      - "8191:8191"

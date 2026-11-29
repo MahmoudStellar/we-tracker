@@ -20,7 +20,7 @@ logging.basicConfig(
 logging.getLogger("urllib3").setLevel(logging.WARNING)
 log = logging.getLogger("WETracker")
 
-FLARESOLVERR_URL = os.getenv("FLARESOLVERR_URL", "http://10.71.71.220:8191/v1")
+FLARESOLVERR_URL = os.getenv("FLARESOLVERR_URL", "http://flaresolverr:8191/v1")
 USE_FLARESOLVERR = os.getenv("USE_FLARESOLVERR", "true").lower() == "true"
 REFRESH_INTERVAL = int(os.getenv("REFRESH_INTERVAL", "600"))   # 10 minutes base
 LOCKOUT_COOLDOWN = int(os.getenv("LOCKOUT_COOLDOWN", "3720"))  # 62 minutes

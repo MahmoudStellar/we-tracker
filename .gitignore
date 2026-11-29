@@ -1,6 +1,5 @@
-__pycache__/
-*.py[cod]
-.env
-*.bak
 data/
 docker-compose.yml
+__pycache__/
+*.pyc
+.env
