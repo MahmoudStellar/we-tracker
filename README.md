@@ -20,6 +20,9 @@ A self-hosted real-time quota tracking dashboard and Prometheus metrics exporter
   * **Intraday Burn Indicator:** Displays `Today: -X.XX GB` in green while within today's daily allowance and switches to red if consumption exceeds the ideal daily target.
 * **Depletion Forecasting:** Calculates days remaining at the current 24-hour burn rate alongside configurable short-term usage deltas (10M to 24H) and automatically hides depleted plans under 0.5 GB with a reveal toggle.
 
+<img width="1567" height="936" alt="image" src="https://github.com/user-attachments/assets/04f92dd5-e04b-45d2-bb67-c2f8535d4924" />
+
+
 ### Dashboard and Visualization
 
 * **Interactive History Modal:** Click any line or sub-plan card to inspect historical usage over `12H`, `24H`, `3D`, `7D`, `30D`, `ALL`, or a specific date with 12-hour AM/PM labels.
