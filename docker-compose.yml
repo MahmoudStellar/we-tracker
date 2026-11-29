@@ -1,0 +1,16 @@
+services:
+  we-tracker:
+    build: .
+    container_name: we-tracker
+    restart: unless-stopped
+    ports:
+      - "9080:80"
+    environment:
+      - FLARESOLVERR_URL=http://10.71.71.220:8191/v1
+      - REFRESH_INTERVAL=600
+      - TZ=Africa/Cairo
+    labels:
+      - com.centurylinklabs.watchtower.enable=false
+    volumes:
+      - ./data:/app/data
+      - ./html:/app/html

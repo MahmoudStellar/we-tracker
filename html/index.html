@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quota Tracker Advanced</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const savedTheme = localStorage.getItem('theme');
+        const systemPrefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        } else if (systemPrefersLight) {
+            document.documentElement.setAttribute('data-theme', 'light');
+        } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    </script>
+
+    <style>
+        /* Base (Dark Mode) Variables */
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-purple: #a855f7;
+            --accent-warning: #f59e0b;
+            --bar-bg: #334155;
+            --modal-bg: rgba(15, 23, 42, 0.85);
+            --item-bg: rgba(15, 23, 42, 0.4);
+            --filter-bg: rgba(51, 65, 85, 0.4);
+            --filter-hover-bg: rgba(51, 65, 85, 0.8);
+            --danger-glow: rgba(239, 68, 68, 0.3);
+            --warning-glow: rgba(245, 158, 11, 0.3);
+        }
+
+        /* Light Mode Override */
+        :root[data-theme="light"] {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent-blue: #0284c7;
+            --accent-green: #059669;
+            --accent-red: #dc2626;
+            --accent-purple: #9333ea;
+            --accent-warning: #d97706;
+            --bar-bg: #e2e8f0;
+            --modal-bg: rgba(255, 255, 255, 0.85);
+            --item-bg: rgba(241, 245, 249, 0.8);
+            --filter-bg: rgba(226, 232, 240, 0.6);
+            --filter-hover-bg: rgba(203, 213, 225, 0.8);
+            --danger-glow: rgba(220, 38, 38, 0.4);
+            --warning-glow: rgba(217, 119, 6, 0.4);
+        }
+
+        /* Ocean Theme */
+        :root[data-theme="ocean"] {
+            --bg-color: #082f49;
+            --card-bg: #0c4a6e;
+            --text-main: #e0f2fe;
+            --text-muted: #7dd3fc;
+            --accent-blue: #38bdf8;
+            --accent-green: #2dd4bf;
+            --accent-red: #f87171;
+            --accent-purple: #c084fc;
+            --accent-warning: #facc15;
+            --bar-bg: #075985;
+            --modal-bg: rgba(8, 47, 73, 0.85);
+            --item-bg: rgba(7, 89, 133, 0.5);
+            --filter-bg: rgba(7, 89, 133, 0.6);
+            --filter-hover-bg: rgba(2, 132, 199, 0.8);
+            --danger-glow: rgba(248, 113, 113, 0.3);
+            --warning-glow: rgba(250, 204, 21, 0.3);
+        }
+
+        /* Forest Theme */
+        :root[data-theme="forest"] {
+            --bg-color: #052e16;
+            --card-bg: #14532d;
+            --text-main: #dcfce7;
+            --text-muted: #86efac;
+            --accent-blue: #2dd4bf;
+            --accent-green: #4ade80;
+            --accent-red: #f87171;
+            --accent-purple: #a78bfa;
+            --accent-warning: #fde047;
+            --bar-bg: #166534;
+            --modal-bg: rgba(5, 46, 22, 0.85);
+            --item-bg: rgba(22, 101, 52, 0.6);
+            --filter-bg: rgba(22, 101, 52, 0.6);
+            --filter-hover-bg: rgba(21, 128, 61, 0.8);
+            --danger-glow: rgba(248, 113, 113, 0.3);
+            --warning-glow: rgba(253, 224, 71, 0.3);
+        }
+
+        /* Cyberpunk Theme */
+        :root[data-theme="cyberpunk"] {
+            --bg-color: #09090b;
+            --card-bg: #18181b;
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --accent-blue: #06b6d4;
+            --accent-green: #bef264;
+            --accent-red: #f43f5e;
+            --accent-purple: #d946ef;
+            --accent-warning: #eab308;
+            --bar-bg: #27272a;
+            --modal-bg: rgba(9, 9, 11, 0.85);
+            --item-bg: rgba(63, 63, 70, 0.3);
+            --filter-bg: rgba(63, 63, 70, 0.6);
+            --filter-hover-bg: rgba(82, 82, 91, 0.8);
+            --danger-glow: rgba(244, 63, 94, 0.3);
+            --warning-glow: rgba(234, 179, 8, 0.3);
+        }
+
+        /* Homarr Theme */
+        :root[data-theme="homarr"] {
+            --bg-color: #2e2e2e;
+            --card-bg: #2e2e2e;
+            --text-main: #C1C2C5;
+            --text-muted: #909296;
+            --accent-blue: #ff6b6b;
+            --accent-green: #40c057;
+            --accent-red: #fa5252;
+            --accent-purple: #be4bdb;
+            --accent-warning: #fab005;
+            --bar-bg: #3d3d3d;
+            --modal-bg: rgba(46, 46, 46, 0.85);
+            --item-bg: #3a3a3a;
+            --filter-bg: #3d3d3d;
+            --filter-hover-bg: #4a4a4a;
+            --danger-glow: rgba(250, 82, 82, 0.2);
+            --warning-glow: rgba(250, 176, 5, 0.2);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 30px 20px 100px 20px;
+            margin: 0;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        h1 { text-align: center; color: var(--text-main); margin-bottom: 20px; font-weight: 600; transition: all 0.3s;}
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+            transition: all 0.3s;
+        }
+
+        .global-summary-container {
+            max-width: 1400px;
+            margin: 0 auto 30px auto;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(168, 85, 247, 0.1));
+            border: 1px solid var(--bar-bg);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .global-stats-group { display: flex; gap: 30px; flex-wrap: wrap; }
+        .global-stat { display: flex; flex-direction: column; }
+        .global-stat-val { font-size: 1.8em; font-weight: 700; color: var(--text-main); }
+        .global-stat-label { font-size: 0.85em; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        .leaderboard-container {
+            max-width: 1400px;
+            margin: 0 auto 30px auto;
+            background-color: var(--card-bg);
+            border: 1px solid var(--bar-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        .leaderboard-title { font-size: 1.2em; font-weight: 700; color: var(--accent-purple); margin-bottom: 15px; display: flex; align-items: center; gap: 8px;}
+        .leaderboard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; }
+        .leader-card {
+            background: var(--bg-color); border: 1px solid var(--bar-bg); border-radius: 10px;
+            padding: 12px 15px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .leader-info { display: flex; flex-direction: column; }
+        .leader-name { font-weight: 600; font-size: 0.95em; color: var(--text-main); }
+        .leader-ip { font-size: 0.75em; color: var(--text-muted); font-family: monospace; }
+        .leader-usage { font-weight: bold; color: var(--accent-red); font-size: 1.1em; }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes dangerPulse {
+            0% { box-shadow: 0 0 0 0 var(--danger-glow); }
+            70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        @keyframes warningPulse {
+            0% { box-shadow: 0 0 0 0 var(--warning-glow); }
+            70% { box-shadow: 0 0 0 15px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .card-danger { border: 1px solid var(--accent-red); animation: dangerPulse 2s infinite; }
+        .card-warning { border: 1px solid var(--accent-warning); animation: warningPulse 2.5s infinite; }
+
+        .sparkline-bg {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 40%;
+            z-index: 0; pointer-events: none; opacity: 0.2;
+        }
+        .card-content { position: relative; z-index: 1; }
+
+        .card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 1.4em; font-weight: 700; color: var(--accent-blue);
+            margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--bar-bg);
+        }
+        .line-title-copy {
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .line-title-copy:hover {
+            opacity: 0.85;
+        }
+
+        .last-updated { font-size: 0.6em; font-weight: normal; color: var(--text-muted); background: var(--bg-color); padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;}
+        .scraper-warning { color: var(--accent-red); font-weight: bold; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+        .heavy-badge {
+            background: rgba(239, 68, 68, 0.15); color: var(--accent-red); padding: 8px 12px;
+            border-radius: 8px; font-size: 0.85em; font-weight: bold; display: flex; align-items: center;
+            gap: 8px; margin-bottom: 15px; border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn {
+            background: transparent; border: 1px solid var(--bar-bg); color: var(--text-muted);
+            cursor: pointer; padding: 8px 14px; border-radius: 8px; transition: all 0.2s;
+            font-size: 0.85em; display: flex; align-items: center; gap: 6px; font-weight: 600;
+        }
+        .btn:hover { background: rgba(56, 189, 248, 0.1); color: var(--accent-blue); border-color: var(--accent-blue); }
+        .btn-primary { background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); border-color: rgba(56, 189, 248, 0.3); }
+
+        .show-in-iframe-only { display: none !important; }
+
+        .summary-stats { display: flex; justify-content: space-between; font-size: 0.95em; margin-bottom: 10px; }
+        .stat-label { color: var(--text-muted); font-size: 0.85em; display: block; margin-bottom: 2px;}
+        .stat-value { font-weight: 600; }
+
+        .progress-container { width: 100%; background-color: var(--bar-bg); border-radius: 8px; height: 10px; margin-bottom: 15px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple)); transition: width 0.5s; }
+
+        .breakdown-header-row {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 15px;
+        }
+        .breakdown-title { color: var(--text-muted); font-size: 0.85em; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .toggle-depleted-pill {
+            font-size: 0.72em; color: var(--text-muted); background: var(--filter-bg);
+            border: 1px solid var(--bar-bg); padding: 3px 9px; border-radius: 12px;
+            cursor: pointer; transition: all 0.2s; user-select: none;
+        }
+        .toggle-depleted-pill:hover { color: var(--text-main); border-color: var(--accent-blue); }
+
+        /* Compact Interactive Plan Card */
+        .plan-item {
+            background: var(--item-bg);
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            transition: transform 0.2s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            border: 1px solid transparent;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .plan-item:hover {
+            transform: translateY(-2px);
+            border-color: rgba(56, 189, 248, 0.4) !important;
+            box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.28);
+        }
+        .plan-item.plan-depleted-hidden {
+            display: none;
+        }
+
+        /* Right-Side Blurred Hover Graph Overlay (Frosted Right Side + Bold Line Only) */
+        .plan-sneak-peek {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            right: 4px;
+            width: 48%;
+            padding: 8px 12px;
+            box-sizing: border-box;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.18);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            mask-image: linear-gradient(to right, transparent 0%, black 16%, black 100%);
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 16%, black 100%);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(8px);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+        }
+        .plan-item:hover .plan-sneak-peek {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .plan-sneak-svg {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            overflow: visible;
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+        }
+        .right-side-fade {
+            transition: opacity 0.22s ease, filter 0.22s ease;
+        }
+        .plan-item:hover .right-side-fade {
+            opacity: 0.28;
+            filter: blur(4px);
+        }
+
+        .plan-item-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .item-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .item-name { font-weight: 500; font-size: 0.95em; }
+        .item-name span.offer-sub { color: var(--text-muted); font-size: 0.85em; font-weight: normal; }
+        .item-stats { font-family: monospace; font-size: 0.95em; display: flex; align-items: center; gap: 8px; }
+
+        /* Mini Progress Bar with 00:00 Start Tick Mark + Today's Target Floor Tick Mark */
+        .mini-progress-container {
+            width: 100%;
+            background-color: var(--bar-bg);
+            border-radius: 4px;
+            height: 6px;
+            margin-bottom: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+        .mini-progress-fill { height: 100%; transition: width 0.5s, background-color 0.3s; position: relative; z-index: 1; }
+        .pace-allowance-zone {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.22);
+            z-index: 2;
+            pointer-events: none;
+        }
+        .pace-marker {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #ffffff;
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.85);
+            z-index: 3;
+            pointer-events: none;
+            transform: translateX(-1px);
+        }
+        .pace-marker-floor {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--accent-warning);
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+            z-index: 3;
+            pointer-events: none;
+            transform: translateX(-1px);
+        }
+
+        .days-left { font-size: 0.85em; color: var(--text-muted); text-align: right; }
+        .danger-text { color: var(--accent-red) !important; font-weight: bold; }
+
+        /* Enlarged Depletion Forecast Text */
+        .plan-prediction-text {
+            font-size: 0.86em;
+            font-weight: 600;
+            letter-spacing: 0.1px;
+        }
+
+        /* Toggle Switch Styling in UI Settings */
+        .switch-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-color);
+            padding: 10px 12px;
+            border: 1px solid var(--bar-bg);
+            border-radius: 8px;
+            gap: 12px;
+        }
+        .switch-label-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .switch-title {
+            font-size: 0.9em;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: var(--bar-bg);
+            transition: 0.25s;
+            border-radius: 24px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: var(--text-main);
+            transition: 0.25s;
+            border-radius: 50%;
+        }
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: var(--accent-blue);
+        }
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(22px);
+        }
+
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .skeleton { background: var(--bar-bg); border-radius: 6px; animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--modal-bg); z-index: 1000; justify-content: center; align-items: center;
+            backdrop-filter: blur(4px); padding: 20px; box-sizing: border-box;
+        }
+        .modal-content {
+            background-color: var(--card-bg); padding: 25px; border-radius: 16px;
+            width: 100%; max-width: 1000px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex; flex-direction: column; max-height: 90vh;
+        }
+        .modal-content.settings-modal { max-width: 450px; display: block; overflow-y: auto; }
+        
+        .modal-header-layout { display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px; width: 100%; }
+        .modal-title-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; flex-wrap: wrap; }
+        #modalTitle { font-size: 1.1em; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .modal-badges-container { display: flex; gap: 6px; flex-shrink: 0; min-height: 24px; align-items: center; flex-wrap: wrap; }
+        
+        .chart-container { position: relative; flex-grow: 1; min-height: 300px; width: 100%; cursor: crosshair;}
+
+        .time-filters { display: flex; align-items: center; gap: 4px; width: 100%; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+        .time-filters::-webkit-scrollbar { display: none; }
+        
+        .filter-btn {
+            background: var(--filter-bg); border: 1px solid transparent; color: var(--text-muted);
+            border-radius: 6px; padding: 4px 8px; font-size: 0.8em; cursor: pointer; transition: all 0.2s; outline: none;
+            white-space: nowrap;
+        }
+        .filter-btn:hover { color: var(--text-main); background: var(--filter-hover-bg); }
+        .filter-btn.active { background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); border-color: rgba(56, 189, 248, 0.3); }
+        select.filter-btn { padding: 4px 6px; }
+        select.filter-btn option { background: var(--card-bg); color: var(--text-main); }
+
+        .usage-badge {
+            background: rgba(16, 185, 129, 0.15); color: var(--accent-green); padding: 3px 8px; border-radius: 20px;
+            font-size: 0.75em; font-weight: 600; border: 1px solid rgba(16, 185, 129, 0.3); white-space: nowrap; flex-shrink: 0;
+        }
+        .analytics-badge {
+            background: rgba(168, 85, 247, 0.15); color: var(--accent-purple); padding: 3px 8px; border-radius: 20px;
+            font-size: 0.75em; font-weight: 600; border: 1px solid rgba(168, 85, 247, 0.3); white-space: nowrap; flex-shrink: 0;
+        }
+
+        .selection-badge {
+            background: rgba(245, 158, 11, 0.15); color: var(--accent-warning); padding: 3px 8px; border-radius: 20px;
+            font-size: 0.75em; font-weight: 600; border: 1px solid rgba(245, 158, 11, 0.3); white-space: nowrap;
+            cursor: pointer; transition: background 0.2s; flex-shrink: 0;
+        }
+        .selection-badge:hover { background: rgba(245, 158, 11, 0.3); }
+
+        .fab-container {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 10px; z-index: 999;
+            transition: opacity 0.5s ease, transform 0.2s ease;
+        }
+        .fab-btn {
+            background-color: var(--card-bg); color: var(--text-main); border: 1px solid var(--bar-bg);
+            padding: 10px 20px; border-radius: 30px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            cursor: pointer; font-size: 0.9em; font-weight: 600; display: flex; align-items: center; gap: 8px;
+            transition: all 0.2s;
+        }
+        .fab-btn:hover { border-color: var(--accent-blue); transform: translateY(-2px); }
+        .fab-btn.danger { color: var(--accent-red); }
+        .fab-btn.danger:hover { border-color: var(--accent-red); background: rgba(239, 68, 68, 0.1); }
+        .fab-container.hidden { opacity: 0; pointer-events: none; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.9em; margin-bottom: 5px; color: var(--text-muted); }
+        .form-group input[type="text"],
+        .form-group input[type="password"],
+        .form-group input[type="number"] { 
+            width: 100%; padding: 10px; background: var(--bg-color); color: var(--text-main);
+            border: 1px solid var(--bar-bg); border-radius: 8px; box-sizing: border-box; font-family: monospace;
+        }
+        .form-group input:focus { outline: none; border-color: var(--accent-blue); }
+        .hint-text { font-size: 0.75em; color: var(--text-muted); margin-top: 3px; display: block; }
+        
+        .account-list { margin-top: 15px; max-height: 200px; overflow-y: auto; }
+        .account-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--bg-color); padding: 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--bar-bg);
+        }
+
+        .tab-container { display: flex; border-bottom: 1px solid var(--bar-bg); margin-bottom: 20px; }
+        .tab { padding: 10px 20px; cursor: pointer; color: var(--text-muted); font-weight: 600; border-bottom: 2px solid transparent; }
+        .tab.active { color: var(--accent-blue); border-bottom-color: var(--accent-blue); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.5em; cursor: pointer; padding-left: 5px; line-height: 1;}
+        .close-btn:hover { color: var(--accent-red); }
+
+        body.kiosk-mode { padding: 20px; }
+        body.kiosk-mode h1 { display: none; }
+        body.kiosk-mode .fab-container { display: none; }
+        body.kiosk-mode .dashboard-container { grid-template-columns: repeat(auto-fit, minmax(600px, 1fr)); }
+        body.kiosk-mode .card { padding: 40px; }
+        body.kiosk-mode .global-stat-val { font-size: 2.5em; }
+        body.kiosk-mode .card-header { font-size: 2em; }
+        body.kiosk-mode .stat-value { font-size: 1.4em; }
+        body.kiosk-mode .btn { display: none; }
+
+        body.iframe-mode {
+            padding: 0;
+            background-color: var(--bg-color);
+            overflow: hidden;
+        }
+        body.iframe-mode h1,
+        body.iframe-mode .global-summary-container,
+        body.iframe-mode .fab-container,
+        body.iframe-mode .leaderboard-container {
+            display: none !important;
+        }
+        body.iframe-mode .dashboard-container {
+            max-width: 100%;
+            grid-template-columns: 1fr;
+            gap: 0;
+            padding: 0;
+        }
+        body.iframe-mode .card {
+            box-shadow: none;
+            border-radius: 8px;
+            height: 100vh;
+            overflow-y: auto;
+            border: none;
+        }
+        body.iframe-mode .show-in-iframe-only {
+            display: flex !important;
+        }
+        body.iframe-mode .card::-webkit-scrollbar { width: 6px; }
+        body.iframe-mode .card::-webkit-scrollbar-track { background: transparent; }
+        body.iframe-mode .card::-webkit-scrollbar-thumb { background: var(--bar-bg); border-radius: 10px; }
+
+        .toast-msg {
+            position: fixed; top: 20px; right: 20px; background: var(--card-bg); color: var(--text-main);
+            padding: 15px 25px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border-left: 4px solid var(--accent-warning); z-index: 2000;
+            transform: translateX(150%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .toast-msg.show { transform: translateX(0); }
+    </style>
+</head>
+<body>
+    <h1 id="mainTitle">🌐 Quota Tracker</h1>
+
+    <div id="globalSummary" class="global-summary-container" style="display: none;">
+        <div class="global-stats-group">
+            <div class="global-stat">
+                <span class="global-stat-label">Total Household Quota</span>
+                <span id="gTotal" class="global-stat-val">0 GB</span>
+            </div>
+            <div class="global-stat">
+                <span class="global-stat-label">Total Remaining</span>
+                <span id="gRemain" class="global-stat-val" style="color: var(--accent-green);">0 GB</span>
+            </div>
+            <div class="global-stat">
+                <span class="global-stat-label">24H Household Burn</span>
+                <span id="gBurn24h" class="global-stat-val" style="color: var(--accent-blue);">0 GB</span>
+            </div>
+        </div>
+        <button class="btn btn-primary" onclick="openGlobalModal()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+            Compare All Lines
+        </button>
+    </div>
+
+    <div id="netflowLeaderboard" class="leaderboard-container">
+        <div class="leaderboard-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            Top Data Hogs (24H Local Network)
+        </div>
+        <div id="leaderboardGrid" class="leaderboard-grid"></div>
+    </div>
+
+    <div id="dashboard" class="dashboard-container"></div>
+
+    <div class="fab-container" id="fabContainer">
+        <button class="fab-btn" onclick="toggleTheme()" title="Shortcut: T">🌗 Theme</button>
+        <button class="fab-btn" onclick="openSettings()">⚙️ Settings & DB</button>
+        <button class="fab-btn" onclick="toggleKioskMode()">📺 TV Mode</button>
+    </div>
+
+    <div id="toast" class="toast-msg"></div>
+
+    <div id="settingsModal" class="modal">
+        <div class="modal-content settings-modal">
+            <div class="modal-header-layout" style="margin-bottom: 0;">
+                <div class="modal-title-row">
+                    <div style="font-size: 1.1em; font-weight: bold;">⚙️ System Configuration</div>
+                    <button class="close-btn" onclick="closeSettings()">×</button>
+                </div>
+            </div>
+            
+            <div class="tab-container" style="margin-top: 15px;">
+                <div class="tab active" onclick="switchTab('dbTab')">🗄️ Database</div>
+                <div class="tab" onclick="switchTab('uiTab')">🎨 UI & Themes</div>
+            </div>
+
+            <!-- UI Alarms Tab -->
+            <div id="uiTab" class="tab-content">
+                <div class="form-group">
+                    <label>🎨 Application Theme</label>
+                    <select id="themeSelect" onchange="setTheme(this.value)" style="width: 100%; padding: 10px; background: var(--bg-color); color: var(--text-main); border: 1px solid var(--bar-bg); border-radius: 8px;">
+                        <option value="dark">Slate (Dark)</option>
+                        <option value="light">Clean (Light)</option>
+                        <option value="ocean">Ocean (Deep Blue)</option>
+                        <option value="forest">Forest (Dark Green)</option>
+                        <option value="cyberpunk">Cyberpunk (Neon)</option>
+                        <option value="homarr">Homarr (Dark & Coral)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>🎬 Streaming Quota X 2 Calculation</label>
+                    <div class="switch-row">
+                        <div class="switch-label-group">
+                            <span class="switch-title" id="streaming2xStatusLabel">2x Effective Quota (300 GB)</span>
+                            <span class="hint-text" style="margin-top: 0;">Doubles Streaming quota X 2 GB & consumption</span>
+                        </div>
+                        <label class="toggle-switch" title="Toggle between 2x effective Streaming GB and 1x raw ISP GB">
+                            <input type="checkbox" id="streaming2xToggle" checked onchange="updateStreamingToggleLabel(this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Yellow Glow Warning (Percentage %)</label>
+                    <input type="number" id="warnInput" min="-1" max="100" title="Set to -1 to disable warning glow.">
+                    <span class="hint-text">Set to -1 to disable yellow warning glow</span>
+                </div>
+                <div class="form-group">
+                    <label>Red Glow Danger (Percentage %)</label>
+                    <input type="number" id="dangerInput" min="-1" max="100" title="Set to -1 to disable danger glow.">
+                    <span class="hint-text">Set to -1 to disable red danger pulse</span>
+                </div>
+                <div class="form-group">
+                    <label>🔥 Heavy Hitter Drop Threshold (GB in 24h)</label>
+                    <input type="number" id="dropInput" min="-1" title="Set to -1 to disable Heavy Hitter badge.">
+                    <span class="hint-text">Set to -1 to disable heavy usage alerts</span>
+                </div>
+                <div class="form-group">
+                    <label>📈 Card Background Sparkline</label>
+                    <select id="sparklineSelect" style="width: 100%; padding: 10px; background: var(--bg-color); color: var(--text-main); border: 1px solid var(--bar-bg); border-radius: 8px;">
+                        <option value="-1">Disabled (-1)</option>
+                        <option value="1">1 Hour</option>
+                        <option value="8">8 Hours</option>
+                        <option value="24">1 Day</option>
+                        <option value="72">3 Days</option>
+                        <option value="168">7 Days</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>⏱️ Short-Term Usage Indicator</label>
+                    <select id="usageTimeframeSelect" style="width: 100%; padding: 10px; background: var(--bg-color); color: var(--text-main); border: 1px solid var(--bar-bg); border-radius: 8px;">
+                        <option value="-1">Disabled (-1)</option>
+                        <option value="10">Last 10 Minutes</option>
+                        <option value="30">Last 30 Minutes</option>
+                        <option value="60">Last 1 Hour</option>
+                        <option value="120">Last 2 Hours</option>
+                        <option value="480">Last 8 Hours</option>
+                        <option value="720">Last 12 Hours</option>
+                        <option value="1440">Last 24 Hours</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 10px; padding: 12px;" onclick="saveUISettings()">Save UI Settings</button>
+            </div>
+
+            <!-- Database Tab -->
+            <div id="dbTab" class="tab-content active">
+                <div class="form-group">
+                    <label>Account Alias (e.g. Home Router)</label>
+                    <input type="text" id="newAlias" placeholder="Home Router">
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Phone Number</label>
+                        <input type="password" id="newNum" placeholder="••••••••">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>TE Password</label>
+                        <input type="password" id="newPass" placeholder="••••••••">
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;" onclick="addAccount()">➕ Add Account to Database</button>
+
+                <hr style="border: 0; border-top: 1px solid var(--bar-bg); margin: 20px 0;">
+                <div style="font-weight: bold; color: var(--text-muted); font-size: 0.9em;">Managed Accounts</div>
+                <div class="account-list" id="accountList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="chartModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header-layout">
+                <div class="modal-title-row">
+                    <span id="modalTitle">History Timeline</span>
+                    <div class="modal-badges-container">
+                        <span id="usageStat" class="usage-badge" style="display:none;" data-active="false"></span>
+                        <span id="burnRateStat" class="analytics-badge" style="display:none;"></span>
+                        <span id="selectionBadge" class="selection-badge" style="display:none;" onclick="clearChartSelection()" title="Click to clear selection"></span>
+                        <button class="filter-btn" id="chartModeToggleBtn" onclick="toggleChartMode()" title="Switch between Remaining GB Area Chart and Aggregated Hourly/Daily Burn Bars">📊 Burn Bars</button>
+                        <button class="filter-btn" onclick="exportChartCSV()" title="Export visible timeline to CSV">📥 CSV</button>
+                        <button class="close-btn" onclick="closeModal()" title="Close (Esc)">×</button>
+                    </div>
+                </div>
+                <div class="time-filters">
+                    <select id="daySelector" class="filter-btn" onchange="filterBySpecificDay(this.value)">
+                        <option value="">Date...</option>
+                    </select>
+                    <button class="filter-btn" id="btn-12" onclick="updateChartRange(12)">12H</button>
+                    <button class="filter-btn" id="btn-24" onclick="updateChartRange(24)">24H</button>
+                    <button class="filter-btn" id="btn-72" onclick="updateChartRange(72)">3D</button>
+                    <button class="filter-btn" id="btn-168" onclick="updateChartRange(168)">7D</button>
+                    <button class="filter-btn" id="btn-720" onclick="updateChartRange(720)">30D</button>
+                    <button class="filter-btn" id="btn-all" onclick="updateChartRange('all')">ALL</button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="historyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const iframeTarget = urlParams.get('iframe'); 
+        
+        let configuredAccounts = []; 
+        const dashboard = document.getElementById('dashboard');
+        
+        let globalDataStore = {};
+        let showDepletedByLine = {};
+        let myChart = null;
+        let currentActiveLine = null;
+        let currentActivePlan = null;
+        let currentChartHours = 24;
+        let currentChartMode = 'burn';
+        let isFirstLoad = true;
+        let idleTimer;
+        let selectedDataPoints = [];
+
+        function getSavedNumber(key, defaultVal) {
+            const raw = localStorage.getItem(key);
+            if (raw === null || raw === '') return defaultVal;
+            const parsed = parseFloat(raw);
+            return isNaN(parsed) ? defaultVal : parsed;
+        }
+
+        // Settings Variables (-1 disables any threshold or indicator)
+        let threshWarn = getSavedNumber('threshWarn', 20);
+        let threshDanger = getSavedNumber('threshDanger', 10);
+        let threshDrop = getSavedNumber('threshDrop', 15);
+        let sparklineRange = getSavedNumber('sparklineRange', 168);
+        let usageTimeframe = getSavedNumber('usageTimeframe', 60);
+        let streaming2xEnabled = localStorage.getItem('streaming2xEnabled') !== 'false';
+
+        const fabContainer = document.getElementById('fabContainer');
+        const availableThemes = ['dark', 'light', 'ocean', 'forest', 'cyberpunk', 'homarr'];
+
+        function resetIdleTimer() {
+            if(document.body.classList.contains('kiosk-mode') || document.body.classList.contains('iframe-mode')) return;
+            fabContainer.classList.remove('hidden');
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => { fabContainer.classList.add('hidden'); }, 5000);
+        }
+        ['mousemove', 'mousedown', 'touchstart', 'scroll', 'keydown'].forEach(evt => {
+            document.addEventListener(evt, resetIdleTimer);
+        });
+        resetIdleTimer();
+
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if (e.key === 'Escape') {
+                closeModal();
+                closeSettings();
+            } else if (e.key.toLowerCase() === 't') {
+                toggleTheme();
+            } else if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey) {
+                configuredAccounts.forEach(acc => forceSync(acc.id));
+            }
+        });
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 3500);
+        }
+
+        function copyLineSummary(lineId) {
+            const data = globalDataStore[lineId];
+            if (!data) return;
+            const spent24 = calc24hSpent(data.history, null).toFixed(2);
+            const parts = [`🌐 ${data.line_name}: ${data.remain} / ${data.total} GB remaining (-${spent24} GB in 24h)`];
+            if (Array.isArray(data.breakdown)) {
+                data.breakdown.forEach(item => {
+                    const curr = parseFloat(item.currentAmount) || 0;
+                    if (curr >= 0.5) {
+                        const rawD = parseInt(item.remainingDaysForRenewal, 10);
+                        const inclusiveD = (isNaN(rawD) ? 0 : Math.max(0, rawD)) + 1;
+                        parts.push(`• ${(item.originType || '').trim()}: ${curr} / ${item.initialAmount} GB (${inclusiveD}d left)`);
+                    }
+                });
+            }
+            navigator.clipboard.writeText(parts.join('\n')).then(() => {
+                showToast(`📋 Copied ${data.line_name} quota summary!`);
+            });
+        }
+
+        function toggleTheme() {
+            const root = document.documentElement;
+            let currentTheme = root.getAttribute('data-theme') || 'dark';
+            let nextIndex = (availableThemes.indexOf(currentTheme) + 1) % availableThemes.length;
+            setTheme(availableThemes[nextIndex]);
+        }
+
+        function setTheme(themeName) {
+            document.documentElement.setAttribute('data-theme', themeName);
+            localStorage.setItem('theme', themeName);
+            
+            const selectEl = document.getElementById('themeSelect');
+            if (selectEl) selectEl.value = themeName;
+            
+            if (myChart) {
+                const rootStyle = getComputedStyle(document.body);
+                myChart.options.scales.x.ticks.color = rootStyle.getPropertyValue('--text-muted').trim();
+                myChart.options.scales.x.grid.color = rootStyle.getPropertyValue('--bar-bg').trim();
+                myChart.options.scales.y.ticks.color = rootStyle.getPropertyValue('--text-muted').trim();
+                myChart.options.scales.y.grid.color = rootStyle.getPropertyValue('--bar-bg').trim();
+                
+                myChart.options.plugins.tooltip.titleColor = rootStyle.getPropertyValue('--text-main').trim();
+                myChart.options.plugins.tooltip.bodyColor = rootStyle.getPropertyValue('--text-main').trim();
+                myChart.options.plugins.tooltip.backgroundColor = rootStyle.getPropertyValue('--card-bg').trim();
+                myChart.options.plugins.tooltip.borderColor = rootStyle.getPropertyValue('--bar-bg').trim();
+                myChart.update();
+            }
+        }
+
+        function toggleKioskMode() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    showToast(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+                document.body.classList.add('kiosk-mode');
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                document.body.classList.remove('kiosk-mode');
+            }
+        });
+
+        function updateStreamingToggleLabel(isChecked) {
+            const lbl = document.getElementById('streaming2xStatusLabel');
+            if (lbl) {
+                lbl.innerText = isChecked
+                    ? '2x Effective Quota (300 GB)'
+                    : '1x Raw ISP Quota (150 GB)';
+            }
+        }
+
+        function openSettings() {
+            const root = document.documentElement;
+            let currentTheme = root.getAttribute('data-theme') || 'dark';
+            document.getElementById('themeSelect').value = currentTheme;
+            
+            document.getElementById('warnInput').value = threshWarn;
+            document.getElementById('dangerInput').value = threshDanger;
+            document.getElementById('dropInput').value = threshDrop;
+            document.getElementById('sparklineSelect').value = String(sparklineRange);
+            document.getElementById('usageTimeframeSelect').value = String(usageTimeframe);
+            document.getElementById('streaming2xToggle').checked = streaming2xEnabled;
+            updateStreamingToggleLabel(streaming2xEnabled);
+            document.getElementById('settingsModal').style.display = 'flex';
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            document.querySelector(`.tab[onclick="switchTab('${tabId}')"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function parseInputWithMinusOne(id, fallback) {
+            const raw = document.getElementById(id).value;
+            if (raw === '' || raw === null) return fallback;
+            const val = parseFloat(raw);
+            if (isNaN(val)) return fallback;
+            return val < 0 ? -1 : val;
+        }
+
+        function saveUISettings() {
+            threshWarn = parseInputWithMinusOne('warnInput', 20);
+            threshDanger = parseInputWithMinusOne('dangerInput', 10);
+            threshDrop = parseInputWithMinusOne('dropInput', 15);
+            sparklineRange = parseInt(document.getElementById('sparklineSelect').value, 10);
+            if (isNaN(sparklineRange)) sparklineRange = 168;
+            usageTimeframe = parseInt(document.getElementById('usageTimeframeSelect').value, 10);
+            if (isNaN(usageTimeframe)) usageTimeframe = 60;
+            streaming2xEnabled = document.getElementById('streaming2xToggle').checked;
+            
+            localStorage.setItem('threshWarn', threshWarn);
+            localStorage.setItem('threshDanger', threshDanger);
+            localStorage.setItem('threshDrop', threshDrop);
+            localStorage.setItem('sparklineRange', sparklineRange);
+            localStorage.setItem('usageTimeframe', usageTimeframe);
+            localStorage.setItem('streaming2xEnabled', streaming2xEnabled);
+            
+            closeSettings();
+            showToast("Settings Saved! Repainting dashboard...");
+            fetchAndRenderData(); 
+        }
+
+        async function loadConfig() {
+            try {
+                const res = await fetch('/api/accounts');
+                const data = await res.json();
+                configuredAccounts = data.accounts || [];
+                renderAccountList();
+            } catch(e) {
+                console.error("Failed to load config", e);
+            }
+        }
+
+        function renderAccountList() {
+            const list = document.getElementById('accountList');
+            list.innerHTML = '';
+            configuredAccounts.forEach(acc => {
+                const maskedNum = acc.number.slice(0, 3) + '****' + acc.number.slice(-3);
+                list.innerHTML += `
+                    <div class="account-item">
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.9em;">${acc.alias}</div>
+                            <div style="font-size: 0.75em; color: var(--text-muted); font-family: monospace;">${maskedNum}</div>
+                        </div>
+                        <button class="btn" style="color: var(--accent-red); border-color: rgba(239, 68, 68, 0.3);" onclick="deleteAccount('${acc.id}')">🗑️ Delete</button>
+                    </div>
+                `;
+            });
+        }
+
+        async function addAccount() {
+            const alias = document.getElementById('newAlias').value;
+            const number = document.getElementById('newNum').value;
+            const password = document.getElementById('newPass').value;
+
+            if(!number || !password) { showToast("Number and Password are required!"); return; }
+
+            const res = await fetch('/api/accounts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ alias, number, password })
+            });
+            const data = await res.json();
+            
+            if(data.error) {
+                showToast(data.error);
+            } else {
+                showToast("Account added! Background sync initiated.");
+                document.getElementById('newAlias').value = '';
+                document.getElementById('newNum').value = '';
+                document.getElementById('newPass').value = '';
+                await loadConfig();
+                fetchAndRenderData();
+            }
+        }
+
+        async function deleteAccount(id) {
+            if(!confirm("Are you sure you want to delete this account and its data history?")) return;
+            await fetch(`/api/accounts/${id}`, { method: 'DELETE' });
+            showToast("Account deleted.");
+            await loadConfig();
+            fetchAndRenderData();
+        }
+
+        async function forceSync(accountId) {
+            showToast("Syncing data with Telecom Egypt...");
+            const btn = document.getElementById(`sync-btn-${accountId}`);
+            if(btn) { btn.innerHTML = '⏳'; btn.disabled = true; }
+            
+            await fetch(`/api/sync/${accountId}`, { method: 'POST' });
+            
+            if(btn) { btn.innerHTML = '🔄'; btn.disabled = false; }
+            showToast("Sync Complete!");
+            fetchAndRenderData();
+        }
+
+        function toggleDepletedPlans(lineId) {
+            showDepletedByLine[lineId] = !showDepletedByLine[lineId];
+            fetchAndRenderData();
+        }
+
+        function timeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " yrs ago";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " mos ago";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " days ago";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " hrs ago";
+            interval = seconds / 60;
+            if (interval >= 1) return Math.floor(interval) + " mins ago";
+            return "Just now";
+        }
+
+        function parseChartDate(timeStr) {
+            const parts = timeStr.split(', ');
+            return new Date(`${parts[0]} ${new Date().getFullYear()} ${parts[1]}`);
+        }
+
+        function isStreaming2xPlan(originName) {
+            return (originName || '').toLowerCase().trim().includes('streaming quota x 2');
+        }
+
+        function applyStreamingMultiplier(data) {
+            if (!data || !streaming2xEnabled) return data;
+
+            let extraInitial = 0;
+            let extraCurrent = 0;
+
+            if (Array.isArray(data.breakdown)) {
+                data.breakdown.forEach(item => {
+                    if (isStreaming2xPlan(item.originType)) {
+                        const rawInit = parseFloat(item.initialAmount) || 0;
+                        const rawCurr = parseFloat(item.currentAmount) || 0;
+                        extraInitial += rawInit;
+                        extraCurrent += rawCurr;
+                        item.initialAmount = +(rawInit * 2).toFixed(2);
+                        item.currentAmount = +(rawCurr * 2).toFixed(2);
+                    }
+                });
+            }
+
+            const baseTotal = parseFloat(data.total) || 0;
+            const baseRemain = parseFloat(data.remain) || 0;
+            const newTotal = +(baseTotal + extraInitial).toFixed(2);
+            const newRemain = +(baseRemain + extraCurrent).toFixed(2);
+            const newUsed = +(Math.max(0, newTotal - newRemain)).toFixed(2);
+
+            data.total = newTotal;
+            data.remain = newRemain;
+            data.used = newUsed;
+
+            if (Array.isArray(data.history)) {
+                data.history.forEach(h => {
+                    if (h.plans && typeof h.plans === 'object') {
+                        let extraHistRemain = 0;
+                        Object.keys(h.plans).forEach(planKey => {
+                            if (isStreaming2xPlan(planKey)) {
+                                const rawVal = parseFloat(h.plans[planKey]) || 0;
+                                extraHistRemain += rawVal;
+                                h.plans[planKey] = +(rawVal * 2).toFixed(2);
+                            }
+                        });
+                        if (h.remain !== undefined && h.remain !== null) {
+                            h.remain = +((parseFloat(h.remain) || 0) + extraHistRemain).toFixed(2);
+                        }
+                    }
+                });
+            }
+
+            return data;
+        }
+
+        // Returns the earliest (00:00 start-of-day) quota snapshot for today's date
+        function getStartOfDayQuota(historyArray, planOrigin, currentFallback) {
+            if (!historyArray || historyArray.length === 0) {
+                return { value: currentFallback, time: '00:00' };
+            }
+            const latestEntry = historyArray[historyArray.length - 1];
+            const todayPrefix = (latestEntry.time || '').split(',')[0].trim();
+            if (!todayPrefix) {
+                return { value: currentFallback, time: '00:00' };
+            }
+
+            for (let i = 0; i < historyArray.length; i++) {
+                const entry = historyArray[i];
+                if (entry.time && entry.time.startsWith(todayPrefix + ',')) {
+                    const rawVal = planOrigin
+                        ? (entry.plans && entry.plans[planOrigin] !== undefined ? parseFloat(entry.plans[planOrigin]) : NaN)
+                        : parseFloat(entry.remain);
+                    if (!isNaN(rawVal)) {
+                        const anchoredVal = Math.max(rawVal, currentFallback);
+                        const timePart = (entry.time.split(',')[1] || '00:00').trim();
+                        return { value: anchoredVal, time: timePart };
+                    }
+                }
+            }
+            return { value: currentFallback, time: '00:00' };
+        }
+
+        function calc24hSpent(historyArray, planOrigin = null) {
+            if (!historyArray || historyArray.length < 2) return 0;
+            const latestMs = parseChartDate(historyArray[historyArray.length - 1].time).getTime();
+            const cutoff24h = latestMs - (24 * 60 * 60 * 1000);
+            const recent = historyArray.filter(h => parseChartDate(h.time).getTime() >= cutoff24h);
+            if (recent.length < 2) return 0;
+
+            let spent = 0;
+            for (let i = 1; i < recent.length; i++) {
+                const prevVal = planOrigin
+                    ? (recent[i - 1].plans && recent[i - 1].plans[planOrigin] !== undefined ? parseFloat(recent[i - 1].plans[planOrigin]) : null)
+                    : parseFloat(recent[i - 1].remain);
+                const currVal = planOrigin
+                    ? (recent[i].plans && recent[i].plans[planOrigin] !== undefined ? parseFloat(recent[i].plans[planOrigin]) : null)
+                    : parseFloat(recent[i].remain);
+
+                if (prevVal !== null && currVal !== null && !isNaN(prevVal) && !isNaN(currVal)) {
+                    const delta = prevVal - currVal;
+                    if (delta > 0) spent += delta;
+                }
+            }
+            return spent;
+        }
+
+        function showSkeletons() {
+            dashboard.innerHTML = '';
+            for (let i = 0; i < 2; i++) {
+                dashboard.innerHTML += `
+                    <div class="card">
+                        <div class="card-header" style="border-bottom: none; margin-bottom: 0;">
+                            <div class="skeleton" style="width: 40%; height: 28px;"></div>
+                        </div>
+                        <div class="skeleton" style="width: 100%; height: 10px; margin-bottom: 25px;"></div>
+                        <div class="skeleton" style="height: 60px; margin-bottom: 12px; border-radius: 10px;"></div>
+                        <div class="skeleton" style="height: 60px; margin-bottom: 12px; border-radius: 10px;"></div>
+                    </div>
+                `;
+            }
+        }
+
+        async function fetchAndRenderData() {
+            if (isFirstLoad) showSkeletons();
+            
+            await loadConfig();
+
+            let targetAccounts = configuredAccounts;
+            if (iframeTarget) {
+                targetAccounts = configuredAccounts.filter(acc => acc.id === iframeTarget);
+                document.body.classList.add('iframe-mode');
+            }
+
+            if (targetAccounts.length === 0 && !iframeTarget) {
+                dashboard.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 50px; background: var(--card-bg); border-radius: 16px; border: 1px dashed var(--bar-bg);">
+                        <h2 style="color: var(--text-muted); margin-bottom: 10px;">No Accounts Configured</h2>
+                        <p style="color: var(--text-muted); margin-bottom: 20px;">Click Settings to add your first Telecom Egypt line.</p>
+                        <button class="btn btn-primary" style="margin: 0 auto;" onclick="openSettings()">⚙️ Open Settings</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+            let sumTotal = 0;
+            let sumRemain = 0;
+            let sumBurn24h = 0;
+            let dataFound = false;
+
+            for (const acc of targetAccounts) {
+                try {
+                    const response = await fetch(`data/${acc.id}.json?t=${new Date().getTime()}`);
+                    
+                    if (!response.ok) {
+                        const placeholder = document.createElement('div');
+                        placeholder.className = 'card';
+                        placeholder.innerHTML = `
+                            <div class="card-content" style="text-align: center; padding: 40px 10px;">
+                                <h3 style="margin-bottom: 10px;">${acc.alias}</h3>
+                                <div style="color: var(--accent-warning); margin-bottom: 20px;">⏳ Syncing initial data...</div>
+                                <button class="btn" style="margin: 0 auto;" onclick="forceSync('${acc.id}')" id="sync-btn-${acc.id}">🔄 Force Sync</button>
+                            </div>
+                        `;
+                        fragment.appendChild(placeholder);
+                        continue;
+                    }
+
+                    const data = applyStreamingMultiplier(await response.json());
+                    globalDataStore[acc.id] = data;
+                    dataFound = true;
+
+                    const lastModHeader = response.headers.get('Last-Modified');
+                    let updatedText = "Unknown";
+                    let isStale = false;
+                    
+                    if (lastModHeader) {
+                        const lastModDate = new Date(lastModHeader);
+                        isStale = (new Date() - lastModDate) > (2 * 60 * 60 * 1000);
+                        updatedText = timeAgo(lastModDate);
+                        if (isStale) updatedText = "⚠️ Stale Data - " + updatedText;
+                    }
+
+                    sumTotal += parseFloat(data.total) || 0;
+                    sumRemain += parseFloat(data.remain) || 0;
+                    sumBurn24h += calc24hSpent(data.history, null);
+
+                    const card = createCardElement(data, updatedText, acc.id, isStale);
+                    fragment.appendChild(card);
+                } catch (error) {
+                    console.error(`Error loading ${acc.id}:`, error);
+                }
+            }
+
+            if (dataFound) {
+                document.getElementById('gTotal').innerText = `${sumTotal.toFixed(2)} GB`;
+                document.getElementById('gRemain').innerText = `${sumRemain.toFixed(2)} GB`;
+                document.getElementById('gBurn24h').innerText = `-${sumBurn24h.toFixed(2)} GB`;
+                document.title = `(${sumRemain.toFixed(1)} GB) Quota Tracker`;
+                if (!document.body.classList.contains('iframe-mode')) {
+                    document.getElementById('globalSummary').style.display = 'flex';
+                }
+                
+                dashboard.innerHTML = '';
+                dashboard.appendChild(fragment);
+            }
+            
+            if (!document.body.classList.contains('iframe-mode')) {
+                try {
+                    const nfResponse = await fetch(`data/netflow.json?t=${new Date().getTime()}`);
+                    if (nfResponse.ok) {
+                        const nfData = await nfResponse.json();
+                        if (nfData.top_devices && nfData.top_devices.length > 0) {
+                            const lbGrid = document.getElementById('leaderboardGrid');
+                            lbGrid.innerHTML = '';
+                            nfData.top_devices.forEach((dev, idx) => {
+                                let rankColor = idx === 0 ? 'var(--accent-red)' : (idx === 1 ? 'var(--accent-warning)' : 'var(--text-muted)');
+                                lbGrid.innerHTML += `
+                                    <div class="leader-card">
+                                        <div style="display:flex; align-items:center; gap: 10px;">
+                                            <span style="color: ${rankColor}; font-weight: bold; font-size: 1.2em;">#${idx+1}</span>
+                                            <div class="leader-info">
+                                                <span class="leader-name">${dev.name}</span>
+                                                <span class="leader-ip">${dev.ip}</span>
+                                            </div>
+                                        </div>
+                                        <span class="leader-usage">${dev.usage_gb} GB</span>
+                                    </div>
+                                `;
+                            });
+                            document.getElementById('netflowLeaderboard').style.display = 'block';
+                        }
+                    }
+                } catch (error) {}
+            }
+
+            isFirstLoad = false;
+        }
+
+        function createSparklineSVG(historyArray, uniqueId) {
+            if (sparklineRange <= 0 || !historyArray || historyArray.length < 2) return '';
+            const latestTimestamp = historyArray.reduce((latest, entry) => {
+                return Math.max(latest, parseChartDate(entry.time).getTime());
+            }, 0);
+            const hoursAgo = latestTimestamp - (sparklineRange * 60 * 60 * 1000);
+            const recentHistory = historyArray.filter(entry => parseChartDate(entry.time).getTime() >= hoursAgo);
+            if (recentHistory.length < 2) return '';
+
+            const pts = recentHistory.map(h => h.remain);
+            const max = Math.max(...pts), min = Math.min(...pts);
+            const range = max - min || 1;
+            
+            const coords = pts.map((p, i) => {
+                let x = (i / (pts.length - 1)) * 100;
+                let y = 100 - (((p - min) / range) * 100);
+                return `${x},${y}`;
+            }).join(' ');
+
+            const gradId = `sparkGrad_${uniqueId}`;
+            return `
+                <svg class="sparkline-bg" viewBox="0 -10 100 120" preserveAspectRatio="none">
+                    <polyline fill="none" stroke="var(--accent-blue)" stroke-width="2" points="${coords}"></polyline>
+                    <path fill="url(#${gradId})" d="M0,100 L0,${coords.split(',')[1]} L${coords.split(' ').join(' L')} L100,100 Z"></path>
+                    <defs>
+                        <linearGradient id="${gradId}" x1="0" x2="0" y1="0" y2="1">
+                            <stop offset="0%" stop-color="var(--accent-blue)" stop-opacity="0.3"/>
+                            <stop offset="100%" stop-color="var(--accent-blue)" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            `;
+        }
+
+        // Right-side blurred hover graph: bold line only over frosted right panel
+        function createPlanHoverSparklineSVG(historyArray, planOrigin, strokeColor) {
+            if (!historyArray || historyArray.length < 2) return '';
+            const latestTimestamp = parseChartDate(historyArray[historyArray.length - 1].time).getTime();
+            const cutoff24h = latestTimestamp - (24 * 60 * 60 * 1000);
+            const recent = historyArray.filter(h =>
+                parseChartDate(h.time).getTime() >= cutoff24h &&
+                h.plans &&
+                h.plans[planOrigin] !== undefined
+            );
+            if (recent.length < 2) return '';
+
+            const pts = recent.map(h => parseFloat(h.plans[planOrigin]) || 0);
+            const max = Math.max(...pts), min = Math.min(...pts);
+            const range = max - min || 1;
+
+            const coords = pts.map((p, i) => {
+                const x = (i / (pts.length - 1)) * 100;
+                const y = 88 - (((p - min) / range) * 76);
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+            }).join(' ');
+
+            return `
+                <div class="plan-sneak-peek">
+                    <svg class="plan-sneak-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <polyline
+                            fill="none"
+                            stroke="${strokeColor}"
+                            stroke-width="3.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            vector-effect="non-scaling-stroke"
+                            points="${coords}">
+                        </polyline>
+                    </svg>
+                </div>
+            `;
+        }
+
+        function createCardElement(data, updatedText, lineId, isStale) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            const total = parseFloat(data.total) || 0;
+            const remain = parseFloat(data.remain) || 0;
+            const overallProgressPct = total > 0 ? Math.min((remain / total) * 100, 100) : 0;
+            
+            if (threshDanger >= 0 && overallProgressPct <= threshDanger) card.classList.add('card-danger');
+            else if (threshWarn >= 0 && overallProgressPct <= threshWarn) card.classList.add('card-warning');
+
+            const timeClass = isStale ? 'last-updated scraper-warning' : 'last-updated';
+            const sparkline = createSparklineSVG(data.history, lineId);
+
+            let errorBanner = '';
+            if (data.status === 'blocked') {
+                card.style.border = '1px solid var(--accent-red)';
+                errorBanner = `
+                    <div style="background: var(--danger-glow); color: var(--accent-red); padding: 10px 14px; border-radius: 8px; margin-bottom: 15px; font-size: 0.85em; display: flex; align-items: center; gap: 8px; font-weight: 600;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        ${data.error_message || "Sync Blocked by Provider WAF (Showing cached data)"}
+                    </div>
+                `;
+            }
+
+            let heavyBadgeHtml = '';
+            if (threshDrop >= 0 && data.history && data.history.length > 0) {
+                const lineSpent24h = calc24hSpent(data.history, null);
+                if (lineSpent24h >= threshDrop) {
+                    heavyBadgeHtml = `<div class="heavy-badge">🔥 Heavy Usage: -${lineSpent24h.toFixed(1)} GB in 24h</div>`;
+                }
+            }
+
+            let hiddenDepletedCount = 0;
+            if (data.breakdown && data.breakdown.length > 0) {
+                hiddenDepletedCount = data.breakdown.filter(item => (parseFloat(item.currentAmount) || 0) < 0.5).length;
+            }
+            const showDepleted = !!showDepletedByLine[lineId];
+            const toggleDepletedHtml = hiddenDepletedCount > 0
+                ? `<span class="toggle-depleted-pill" onclick="toggleDepletedPlans('${lineId}')" title="Auto-hidden plans with less than 0.5 GB remaining">${showDepleted ? '🙈 Hide depleted' : `👁️ ${hiddenDepletedCount} hidden (<0.5 GB)`}</span>`
+                : '';
+
+            let htmlContent = `
+                ${sparkline}
+                <div class="card-content">
+                    <div class="card-header">
+                        <div>
+                            <span class="line-title-copy" onclick="copyLineSummary('${lineId}')" title="Click to copy quota summary to clipboard">${data.line_name}</span>
+                            <span class="${timeClass}">↻ ${updatedText}</span>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn show-in-iframe-only" onclick="toggleTheme()" title="Change Theme" style="padding: 6px 8px; font-size: 1.1em;">
+                                🌗
+                            </button>
+                            <button class="btn show-in-iframe-only" onclick="openSettings()" title="Settings" style="padding: 6px 8px; font-size: 1.1em;">
+                                ⚙️
+                            </button>
+                            <button class="btn" onclick="forceSync('${lineId}')" id="sync-btn-${lineId}" title="Force Fetch Now" style="padding: 6px 8px; font-size: 1.1em;">
+                                🔄
+                            </button>
+                            <button class="btn" onclick="openModal('${lineId}')" title="Line History Timeline" style="padding: 6px 8px;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    ${errorBanner}
+                    ${heavyBadgeHtml}
+
+                    <div class="summary-stats">
+                        <div><span class="stat-label">Total</span><span class="stat-value">${data.total} GB</span></div>
+                        <div><span class="stat-label">Used</span><span class="stat-value">${data.used} GB</span></div>
+                        <div style="text-align: right;"><span class="stat-label">Remaining</span><span class="stat-value" style="color: var(--accent-green);">${data.remain} GB</span></div>
+                    </div>
+
+                    <div class="progress-container"><div class="progress-fill" style="width: ${overallProgressPct}%"></div></div>
+                    <div class="breakdown-header-row">
+                        <div class="breakdown-title">Plan Breakdown</div>
+                        ${toggleDepletedHtml}
+                    </div>
+            `;
+
+            if (data.breakdown && data.breakdown.length > 0) {
+                const sortOrder = { "we topup": 1, "we topup ": 1, "main quota": 2, "streaming quota x 2": 3 };
+                data.breakdown.sort((a, b) => {
+                    let orderA = sortOrder[(a.originType || '').toLowerCase().trim()] || 99;
+                    let orderB = sortOrder[(b.originType || '').toLowerCase().trim()] || 99;
+                    return orderA - orderB;
+                });
+
+                data.breakdown.forEach((item) => {
+                    let origin = item.originType || 'Unknown';
+                    let offer = item.offeringName || 'Unknown';
+                    let current = parseFloat(item.currentAmount) || 0;
+                    let initial = parseFloat(item.initialAmount) || 0;
+
+                    // Count day 0 as a full remaining day (TE returns 0..29 -> 1..30 days remaining)
+                    let rawDays = parseInt(item.remainingDaysForRenewal, 10);
+                    let days = (isNaN(rawDays) ? 0 : Math.max(0, rawDays)) + 1;
+
+                    // Auto-hide plan card when quota is less than 0.5 GB unless user toggled peek
+                    const isDepletedHidden = (current < 0.5) && !showDepleted;
+                    const depletedClass = isDepletedHidden ? 'plan-depleted-hidden' : '';
+
+                    const itemProgressPct = initial > 0 ? Math.min((current / initial) * 100, 100) : 0;
+                    const dangerClass = days < 7 ? 'danger-text' : '';
+
+                    const TOTAL_DAYS = 30; 
+                    const idealRemainingPct = Math.min((days / TOTAL_DAYS) * 100, 100);
+                    const actualRemainingPct = initial > 0 ? (current / initial) * 100 : 0;
+                    const pacingDiff = actualRemainingPct - idealRemainingPct;
+                    
+                    let pacingColor = pacingDiff >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+                    let pacingSymbol = pacingDiff > 0.05 ? '+' : '';
+                    let pacingLabel = pacingDiff >= 0 ? 'Safe' : 'Over';
+                    let pacingDisplay = `<span style="color: ${pacingColor}; font-weight: 600;">${pacingSymbol}${pacingDiff.toFixed(1)}% (${pacingLabel})</span>`;
+
+                    // 1. White tick mark: 00:00 Start-of-Day snapshot (startOfDayGb)
+                    // 2. Amber tick mark: Today's Target Floor (startOfDayGb - lockedIdealBurnNum)
+                    const baseDailyBudget = initial > 0 ? (initial / TOTAL_DAYS).toFixed(1) : '0.0';
+                    const startOfDayInfo = getStartOfDayQuota(data.history, origin, current);
+                    const startOfDayGb = startOfDayInfo.value;
+                    const burnedTodayGb = Math.max(0, +(startOfDayGb - current).toFixed(2));
+
+                    const lockedIdealBurnNum = +(startOfDayGb / days).toFixed(1);
+                    const lockedIdealBurn = lockedIdealBurnNum.toFixed(1);
+
+                    const idealMarkGb = startOfDayGb > 0 ? +(startOfDayGb).toFixed(2) : 0;
+                    const idealMarkPct = (initial > 0 && idealMarkGb > 0) ? Math.min((idealMarkGb / initial) * 100, 100) : 0;
+
+                    const targetFloorGb = Math.max(0, +(startOfDayGb - lockedIdealBurnNum).toFixed(2));
+                    const targetFloorPct = (initial > 0 && targetFloorGb > 0) ? Math.min((targetFloorGb / initial) * 100, 100) : 0;
+                    const allowanceZoneWidthPct = Math.max(0, idealMarkPct - targetFloorPct);
+
+                    const paceMarkerHtml = idealMarkGb > 0
+                        ? `
+                            ${allowanceZoneWidthPct > 0 ? `<div class="pace-allowance-zone" style="left: ${targetFloorPct}%; width: ${allowanceZoneWidthPct}%;"></div>` : ''}
+                            ${targetFloorGb > 0 ? `<div class="pace-marker-floor" style="left: ${targetFloorPct}%;"></div>` : ''}
+                            <div class="pace-marker" style="left: ${idealMarkPct}%;"></div>
+                          `
+                        : '';
+
+                    const todayBurnColor = burnedTodayGb > lockedIdealBurnNum ? 'var(--accent-red)' : 'var(--accent-green)';
+                    const burnedTodayInline = burnedTodayGb > 0.009
+                        ? ` <span style="color: ${todayBurnColor}; font-weight: 600;">(Today: -${burnedTodayGb.toFixed(2)} GB)</span>`
+                        : '';
+
+                    let barColor = 'var(--accent-green)';
+                    let originLower = origin.toLowerCase().trim();
+                    if (originLower.includes('streaming quota x 2')) barColor = 'var(--accent-red)';
+                    else if (originLower.includes('main quota')) barColor = 'var(--accent-purple)';
+
+                    let planBorderStyle = 'border: 1px solid transparent;';
+                    if (threshDanger >= 0 && itemProgressPct <= threshDanger) {
+                        planBorderStyle = 'border: 1px solid var(--accent-red); background: rgba(239, 68, 68, 0.05);';
+                    } else if (threshWarn >= 0 && itemProgressPct <= threshWarn) {
+                        planBorderStyle = 'border: 1px solid var(--accent-warning); background: rgba(245, 158, 11, 0.05);';
+                    }
+
+                    const spent24hVal = calc24hSpent(data.history, origin);
+
+                    // Calculate exact renewal date & projected balance at renewal for tooltip
+                    const renewalDateObj = new Date(Date.now() + (days * 86400000));
+                    const renewalDateStr = renewalDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    const projectedEndGb = current - (spent24hVal * days);
+                    const projectedEndText = projectedEndGb >= 0
+                        ? `Projected unused at renewal: +${projectedEndGb.toFixed(1)} GB`
+                        : `Projected shortfall before renewal: ${projectedEndGb.toFixed(1)} GB`;
+
+                    let planPredictionHtml = `<div class="plan-prediction-text" style="color: var(--text-muted);">⏳ Awaiting 24h usage data...</div>`;
+                    if (data.history && data.history.length > 0) {
+                        if (spent24hVal > 0.01) {
+                            const daysToZero = (current / spent24hVal).toFixed(1);
+                            if (parseFloat(daysToZero) < days) {
+                                planPredictionHtml = `<div class="plan-prediction-text" style="color: var(--accent-red);">⚠️ Runs out in ${daysToZero} days at ${spent24hVal.toFixed(1)} GB/d</div>`;
+                            } else {
+                                planPredictionHtml = `<div class="plan-prediction-text" style="color: var(--accent-green);">⚡ Lasts ${daysToZero} days at ${spent24hVal.toFixed(1)} GB/d</div>`;
+                            }
+                        } else if (current >= 0.5) {
+                            planPredictionHtml = `<div class="plan-prediction-text" style="color: var(--accent-green);">⚡ Lasts ${days}+ days (0.0 GB/d in 24h)</div>`;
+                        }
+                    }
+
+                    let lastUpdateUsageHtml = '';
+                    if (usageTimeframe > 0 && data.history && data.history.length >= 2) {
+                        const latestEntryMs = parseChartDate(data.history[data.history.length - 1].time).getTime();
+                        const targetTimeMs = latestEntryMs - (usageTimeframe * 60 * 1000);
+                        let targetEntry = data.history[data.history.length - 2];
+                        let tfString = usageTimeframe < 60 ? usageTimeframe + "M" : (usageTimeframe / 60) + "H";
+
+                        for (let i = data.history.length - 2; i >= 0; i--) {
+                            if (parseChartDate(data.history[i].time).getTime() <= targetTimeMs) {
+                                targetEntry = data.history[i];
+                                break;
+                            }
+                            if (i === 0) targetEntry = data.history[0];
+                        }
+
+                        if (targetEntry && targetEntry.plans && targetEntry.plans[origin] !== undefined) {
+                            const prevRemain = parseFloat(targetEntry.plans[origin]);
+                            const diff = prevRemain - current;
+                            if (diff > 0.009) {
+                                lastUpdateUsageHtml = `<span style="color: var(--accent-warning); font-weight: 600;" title="Usage in last ${tfString}">📉 -${diff.toFixed(2)} GB <span style="font-size:0.8em; opacity:0.6; font-weight:normal;">(${tfString})</span></span>`;
+                            } else if (diff < -0.009) {
+                                lastUpdateUsageHtml = `<span style="color: var(--accent-green); font-weight: 600;" title="Quota added/reset in last ${tfString}">🔄 +${Math.abs(diff).toFixed(2)} GB <span style="font-size:0.8em; opacity:0.6; font-weight:normal;">(${tfString})</span></span>`;
+                            } else {
+                                lastUpdateUsageHtml = `<span style="color: var(--text-muted); font-weight: 500;" title="No change in last ${tfString}">0.00 GB <span style="font-size:0.8em; opacity:0.6; font-weight:normal;">(${tfString})</span></span>`;
+                            }
+                        }
+                    }
+
+                    const hoverSneakSvg = createPlanHoverSparklineSVG(data.history, origin, barColor);
+                    const escapedOrigin = origin.replace(/'/g, "\\'");
+                    const daysLabel = days === 1 ? '1 day left' : `${days} days left`;
+
+                    htmlContent += `
+                        <div class="plan-item ${depletedClass}" style="${planBorderStyle}" onclick="openPlanModal('${lineId}', '${escapedOrigin}')" title="Click to open ${origin.trim()} timeline">
+                            ${hoverSneakSvg}
+                            <div class="plan-item-content">
+                                <div class="item-row">
+                                    <div class="item-name">
+                                        ${origin}<br>
+                                        <span class="offer-sub">${offer}</span>
+                                    </div>
+                                    <div class="item-stats right-side-fade">
+                                        ${current} / ${initial} GB <span style="font-size: 0.85em; color: var(--text-muted); font-weight: normal;">(${itemProgressPct.toFixed(1)}%)</span>
+                                    </div>
+                                </div>
+                                <div class="mini-progress-container" title="White Tick (00:00 Start): ${idealMarkGb.toFixed(2)} GB (${idealMarkPct.toFixed(1)}%) • Amber Tick (Today's Target Floor): ${targetFloorGb.toFixed(2)} GB (${targetFloorPct.toFixed(1)}%) • Burned Today: -${burnedTodayGb.toFixed(2)} / ${lockedIdealBurn} GB">
+                                    <div class="mini-progress-fill" style="width: ${itemProgressPct}%; background-color: ${barColor};"></div>
+                                    ${paceMarkerHtml}
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                                    <span style="font-size: 0.75em; color: var(--text-muted);" title="00:00 Start: ${idealMarkGb.toFixed(2)} GB ÷ ${days}d → Target Floor: ${targetFloorGb.toFixed(2)} GB • Base 30d plan rate: ~${baseDailyBudget} GB/day">Ideal: ~${lockedIdealBurn} GB/day${burnedTodayInline}</span>
+                                    <div class="days-left ${dangerClass} right-side-fade" title="Renews ${renewalDateStr} (TE raw: ${isNaN(rawDays) ? 0 : rawDays}) • ${projectedEndText}">
+                                        ${pacingDisplay} &nbsp;&bull;&nbsp; ${daysLabel}
+                                    </div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 7px;">
+                                    <div style="flex: 1;">${planPredictionHtml}</div>
+                                    <div class="right-side-fade" style="font-size: 0.75em; text-align: right;">
+                                        ${lastUpdateUsageHtml}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            card.innerHTML = htmlContent + '</div>';
+            return card;
+        }
+
+        function scheduleNextUpdate() {
+            const now = new Date();
+            const currentSec = now.getSeconds();
+            const currentMs = now.getMilliseconds();
+
+            let msUntilNextMinuteFive = (currentSec < 5) 
+                ? ((5 - currentSec) * 1000) - currentMs
+                : ((65 - currentSec) * 1000) - currentMs;
+
+            setTimeout(() => {
+                fetchAndRenderData();
+                scheduleNextUpdate();
+            }, msUntilNextMinuteFive);
+        }
+
+        function clearChartSelection() {
+            selectedDataPoints = [];
+            updateSelectionUI();
+            if (myChart) myChart.update();
+        }
+
+        function updateSelectionUI() {
+            const badge = document.getElementById('selectionBadge');
+            const usageBadge = document.getElementById('usageStat');
+            
+            if (selectedDataPoints.length === 0) {
+                badge.style.display = 'none';
+                if(usageBadge.dataset.active === 'true') usageBadge.style.display = 'inline-block';
+            } else if (selectedDataPoints.length === 1) {
+                usageBadge.style.display = 'none';
+                badge.style.display = 'inline-block';
+                badge.innerHTML = `📍 ${selectedDataPoints[0].value} GB <span style="opacity:0.7; font-weight:normal; margin-left:4px;">(Pick 2nd)</span>`;
+            } else if (selectedDataPoints.length === 2) {
+                usageBadge.style.display = 'none';
+                badge.style.display = 'inline-block';
+                const diff = Math.abs(selectedDataPoints[0].value - selectedDataPoints[1].value).toFixed(2);
+                badge.innerHTML = `📉 ${diff} GB <span style="opacity:0.7; font-weight:normal; margin-left:4px;">(×)</span>`;
+            }
+        }
+
+        // Determines whether Burn Bars should aggregate by Day (7D, 30D, ALL) or by Hour (12H, 24H, 3D, single Date)
+        function shouldUseDailyBurnBuckets() {
+            const dayVal = document.getElementById('daySelector') ? document.getElementById('daySelector').value : '';
+            if (dayVal) return false;
+            return currentChartHours === 'all' || Number(currentChartHours) >= 168;
+        }
+
+        // Formats a raw timestamp ("Oct 18, 17:22") into an Hourly ("Oct 18, 17:00") or Daily ("Oct 18") bucket label
+        function getBurnBucketKey(timeStr, useDailyBuckets) {
+            if (!timeStr) return 'Unknown';
+            const parts = timeStr.split(',');
+            const datePart = (parts[0] || '').trim();
+            if (useDailyBuckets || parts.length < 2) {
+                return datePart;
+            }
+            const timePart = (parts[1] || '00:00').trim();
+            const hourStr = (timePart.split(':')[0] || '00').padStart(2, '0');
+            return `${datePart}, ${hourStr}:00`;
+        }
+
+        function updateChartModeButtonText() {
+            const btn = document.getElementById('chartModeToggleBtn');
+            if (!btn) return;
+            if (currentChartMode === 'burn') {
+                btn.innerText = '📈 Quota Line';
+                btn.classList.add('active');
+            } else {
+                const bucketWord = shouldUseDailyBurnBuckets() ? 'Daily' : 'Hourly';
+                btn.innerText = `📊 ${bucketWord} Bars`;
+                btn.classList.remove('active');
+            }
+        }
+
+        function toggleChartMode() {
+            currentChartMode = currentChartMode === 'remain' ? 'burn' : 'remain';
+            updateChartModeButtonText();
+            const dayVal = document.getElementById('daySelector').value;
+            if (dayVal && currentActiveLine !== 'global') {
+                initChart(true);
+                filterBySpecificDay(dayVal);
+            } else {
+                initChart(currentActiveLine === 'global' || !currentActivePlan);
+                updateChartRange(currentChartHours);
+            }
+        }
+
+        function exportChartCSV() {
+            if (!myChart || !myChart.data.labels || myChart.data.labels.length === 0) {
+                showToast("No chart data to export!");
+                return;
+            }
+            const headers = ['Timestamp', ...myChart.data.datasets.map(ds => `"${ds.label.replace(/"/g, '""')}"`)];
+            const rows = [headers.join(',')];
+
+            myChart.data.labels.forEach((label, idx) => {
+                const rowCols = [`"${label}"`];
+                myChart.data.datasets.forEach(ds => {
+                    const val = ds.data[idx];
+                    rowCols.push(val !== null && val !== undefined ? val : '');
+                });
+                rows.push(rowCols.join(','));
+            });
+
+            const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const cleanTitle = (document.getElementById('modalTitle').innerText || 'timeline').replace(/[^a-z0-9_-]/gi, '_');
+            a.download = `${cleanTitle}_history.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Exported timeline CSV!");
+        }
+
+        function openModal(lineId) {
+            const data = globalDataStore[lineId];
+            if (!data || !data.history || data.history.length === 0) {
+                showToast("Not enough historical data yet!"); return;
+            }
+            currentActiveLine = lineId;
+            currentActivePlan = null;
+            currentChartMode = 'burn';
+            
+            const usageBadge = document.getElementById('usageStat');
+            usageBadge.dataset.active = 'false';
+            usageBadge.style.display = 'none';
+
+            document.getElementById('modalTitle').innerText = `${data.line_name}`;
+            document.getElementById('chartModal').style.display = 'flex';
+            document.getElementById('daySelector').style.display = 'inline-block';
+            
+            clearChartSelection();
+            populateDayDropdown(data.history);
+            initChart(true);
+            updateChartRange(24);
+        }
+
+        function openPlanModal(lineId, planName) {
+            const data = globalDataStore[lineId];
+            if (!data || !data.history || data.history.length === 0) {
+                showToast("Not enough historical data yet!"); return;
+            }
+            currentActiveLine = lineId;
+            currentActivePlan = planName;
+            currentChartMode = 'burn';
+            
+            const usageBadge = document.getElementById('usageStat');
+            usageBadge.dataset.active = 'false';
+            usageBadge.style.display = 'none';
+
+            document.getElementById('modalTitle').innerText = `${data.line_name} - ${planName.trim()}`;
+            document.getElementById('chartModal').style.display = 'flex';
+            document.getElementById('daySelector').style.display = 'inline-block';
+            
+            clearChartSelection();
+            populateDayDropdown(data.history);
+            initChart(true);
+            updateChartRange(24);
+        }
+
+        function openGlobalModal() {
+            const keys = Object.keys(globalDataStore);
+            if (keys.length === 0) { showToast("No data available!"); return; }
+            
+            currentActiveLine = 'global';
+            currentActivePlan = null;
+            currentChartMode = 'burn';
+            
+            const usageBadge = document.getElementById('usageStat');
+            usageBadge.dataset.active = 'false';
+            usageBadge.style.display = 'none';
+            document.getElementById('burnRateStat').style.display = 'none';
+
+            document.getElementById('modalTitle').innerText = `Household`;
+            document.getElementById('chartModal').style.display = 'flex';
+            document.getElementById('daySelector').style.display = 'none'; 
+            
+            clearChartSelection();
+            initChart(true);
+            updateChartRange(168);
+        }
+
+        function populateDayDropdown(historyArray) {
+            const dropdown = document.getElementById('daySelector');
+            dropdown.innerHTML = '<option value="">Date...</option>';
+            const uniqueDays = new Set(historyArray.map(item => item.time.split(',')[0]));
+            uniqueDays.forEach(day => {
+                const opt = document.createElement('option'); opt.value = day; opt.innerText = day; dropdown.appendChild(opt);
+            });
+        }
+
+        function initChart(useStackedMode) {
+            const ctx = document.getElementById('historyChart').getContext('2d');
+            if (myChart) myChart.destroy();
+            const rootStyle = getComputedStyle(document.body);
+            const gridColor = rootStyle.getPropertyValue('--bar-bg').trim();
+            const textColor = rootStyle.getPropertyValue('--text-muted').trim();
+            const isBurnMode = currentChartMode === 'burn';
+
+            myChart = new Chart(ctx, {
+                type: isBurnMode ? 'bar' : 'line',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { 
+                        legend: { display: true, labels: { color: textColor } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) label += ': ';
+                                    const rawVal = context.raw;
+                                    if (rawVal !== null && rawVal !== undefined) {
+                                        if (currentChartMode === 'burn') {
+                                            label += `-${Number(rawVal).toFixed(2)} GB consumed`;
+                                            return label;
+                                        }
+                                        label += rawVal + ' GB';
+                                    }
+                                    
+                                    if (context.dataIndex > 0) {
+                                        let prev = null;
+                                        for(let i = context.dataIndex - 1; i >= 0; i--) {
+                                            if(context.chart.data.datasets[context.datasetIndex].data[i] !== null) {
+                                                prev = context.chart.data.datasets[context.datasetIndex].data[i];
+                                                break;
+                                            }
+                                        }
+                                        if (prev !== null && rawVal !== null) {
+                                            let drop = prev - rawVal;
+                                            if (threshDrop >= 0 && drop >= threshDrop) {
+                                                label += `  (🔥 -${drop.toFixed(1)} GB drop!)`;
+                                            } else if (drop > 0.01) {
+                                                label += `  (-${drop.toFixed(2)} GB)`;
+                                            }
+                                        }
+                                    }
+                                    return label;
+                                },
+                                footer: function(tooltipItems) {
+                                    if (tooltipItems.length <= 1) return '';
+                                    let sum = 0;
+                                    tooltipItems.forEach(item => {
+                                        const val = parseFloat(item.raw);
+                                        if (!isNaN(val)) sum += val;
+                                    });
+                                    if (currentChartMode === 'burn') {
+                                        const bucketType = shouldUseDailyBurnBuckets() ? 'Day' : 'Hour';
+                                        return `Total ${bucketType} Burn: -${sum.toFixed(2)} GB`;
+                                    }
+                                    return `Total Stacked: ${sum.toFixed(2)} GB`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { 
+                            stacked: isBurnMode || !!useStackedMode,
+                            ticks: {
+                                display: isBurnMode,
+                                color: textColor,
+                                autoSkip: true,
+                                maxTicksLimit: 14,
+                                maxRotation: 40
+                            }, 
+                            grid: { color: gridColor } 
+                        },
+                        y: { 
+                            stacked: isBurnMode || !!useStackedMode,
+                            beginAtZero: isBurnMode || !!useStackedMode, 
+                            min: (isBurnMode || useStackedMode) ? 0 : undefined,
+                            grace: (isBurnMode || useStackedMode) ? '5%' : '10%', 
+                            ticks: { color: textColor }, 
+                            grid: { color: gridColor } 
+                        }
+                    },
+                    onClick: (event, elements, chart) => {
+                        if (elements.length === 0 || currentChartMode === 'burn') return;
+                        
+                        const element = elements[0];
+                        const datasetIndex = element.datasetIndex;
+                        const index = element.index;
+                        const value = chart.data.datasets[datasetIndex].data[index];
+
+                        if (selectedDataPoints.length === 2) {
+                            selectedDataPoints = [];
+                        }
+
+                        const existingIdx = selectedDataPoints.findIndex(p => p.index === index && p.datasetIndex === datasetIndex);
+                        if (existingIdx > -1) {
+                            selectedDataPoints.splice(existingIdx, 1);
+                        } else {
+                            selectedDataPoints.push({ index, datasetIndex, value });
+                        }
+
+                        updateSelectionUI();
+                        chart.update();
+                    }
+                }
+            });
+        }
+
+        function isPointSelected(ctx) {
+            return selectedDataPoints.some(p => p.index === ctx.dataIndex && p.datasetIndex === ctx.datasetIndex);
+        }
+
+        function isHeavyDrop(ctx) {
+            if (threshDrop < 0 || ctx.dataIndex === 0) return false;
+            let current = ctx.raw;
+            if (current === null) return false;
+            let prev = null;
+            for(let i = ctx.dataIndex - 1; i >= 0; i--) {
+                if(ctx.chart.data.datasets[ctx.datasetIndex].data[i] !== null) {
+                    prev = ctx.chart.data.datasets[ctx.datasetIndex].data[i];
+                    break;
+                }
+            }
+            if (prev !== null && (prev - current) >= threshDrop) return true;
+            return false;
+        }
+
+        function toBurnDeltas(seriesArray) {
+            return seriesArray.map((val, idx) => {
+                if (idx === 0 || val === null || val === undefined) return 0;
+                for (let prevIdx = idx - 1; prevIdx >= 0; prevIdx--) {
+                    if (seriesArray[prevIdx] !== null && seriesArray[prevIdx] !== undefined) {
+                        const diff = seriesArray[prevIdx] - val;
+                        return diff > 0 ? +diff.toFixed(2) : 0;
+                    }
+                }
+                return 0;
+            });
+        }
+
+        // Aggregates raw 10-minute series into clean Hourly or Daily buckets
+        function aggregateSeriesIntoBurnBuckets(rawTimestamps, seriesMap, useDailyBuckets) {
+            const bucketOrder = [];
+            const bucketIndexMap = {};
+            const deltaMap = {};
+
+            Object.keys(seriesMap).forEach(key => {
+                deltaMap[key] = toBurnDeltas(seriesMap[key]);
+            });
+
+            rawTimestamps.forEach((tStr, idx) => {
+                const bKey = getBurnBucketKey(tStr, useDailyBuckets);
+                if (bucketIndexMap[bKey] === undefined) {
+                    bucketIndexMap[bKey] = bucketOrder.length;
+                    bucketOrder.push(bKey);
+                }
+            });
+
+            const aggregatedSeriesMap = {};
+            Object.keys(seriesMap).forEach(key => {
+                const sums = new Array(bucketOrder.length).fill(0);
+                rawTimestamps.forEach((tStr, idx) => {
+                    const bIdx = bucketIndexMap[getBurnBucketKey(tStr, useDailyBuckets)];
+                    sums[bIdx] += deltaMap[key][idx] || 0;
+                });
+                aggregatedSeriesMap[key] = sums.map(v => +v.toFixed(2));
+            });
+
+            return {
+                labels: bucketOrder,
+                series: aggregatedSeriesMap
+            };
+        }
+
+        function renderGlobalChart(hours) {
+            const colors = ['#38bdf8', '#a855f7', '#10b981', '#f59e0b', '#ef4444', '#64748b'];
+            let allTimestamps = new Set();
+            let cutoff = null;
+            const isBurnMode = currentChartMode === 'burn';
+            const useDailyBuckets = shouldUseDailyBurnBuckets();
+            
+            if (hours !== 'all') {
+                cutoff = new Date(new Date().getTime() - (hours * 60 * 60 * 1000));
+            }
+
+            Object.values(globalDataStore).forEach(data => {
+                if(data.history) {
+                    data.history.forEach(h => {
+                        if(!cutoff || parseChartDate(h.time) >= cutoff) allTimestamps.add(h.time);
+                    });
+                }
+            });
+
+            const sortedLabels = Array.from(allTimestamps).sort((a, b) => parseChartDate(a) - parseChartDate(b));
+            const rawSeriesByLine = {};
+
+            Object.keys(globalDataStore).forEach(lineKey => {
+                const data = globalDataStore[lineKey];
+                if (!data.history) return;
+                let lastKnownValue = null;
+                rawSeriesByLine[lineKey] = sortedLabels.map(label => {
+                    const exactMatch = data.history.find(h => h.time === label);
+                    if (exactMatch) lastKnownValue = exactMatch.remain;
+                    return lastKnownValue;
+                });
+            });
+
+            let finalLabels = sortedLabels;
+            let finalSeriesByLine = rawSeriesByLine;
+            if (isBurnMode) {
+                const agg = aggregateSeriesIntoBurnBuckets(sortedLabels, rawSeriesByLine, useDailyBuckets);
+                finalLabels = agg.labels;
+                finalSeriesByLine = agg.series;
+            }
+
+            myChart.options.scales.x.ticks.display = isBurnMode;
+            myChart.data.labels = finalLabels.map(l => String(l).replace(/(\d{1,2}):(\d{2})$/, (_, h, m) => `${(parseInt(h, 10) % 12) || 12}:${m} ${parseInt(h, 10) >= 12 ? "PM" : "AM"}`));
+            myChart.data.datasets = [];
+
+            let colorIdx = 0;
+            Object.keys(finalSeriesByLine).forEach(lineKey => {
+                const data = globalDataStore[lineKey];
+                const finalData = finalSeriesByLine[lineKey];
+                const baseColor = colors[colorIdx % colors.length];
+
+                myChart.data.datasets.push({
+                    label: data.line_name,
+                    data: finalData,
+                    borderColor: baseColor,
+                    backgroundColor: isBurnMode ? baseColor + 'b3' : baseColor + '38',
+                    borderWidth: isBurnMode ? 1 : 2,
+                    borderRadius: isBurnMode ? 4 : 0,
+                    fill: isBurnMode ? true : (colorIdx === 0 ? 'origin' : '-1'),
+                    tension: 0.3,
+                    spanGaps: true,
+                    pointRadius: (ctx) => {
+                        if (isBurnMode) return 0;
+                        if (isPointSelected(ctx)) return 7;
+                        if (isHeavyDrop(ctx)) return 8;
+                        return 1;
+                    },
+                    pointBackgroundColor: (ctx) => {
+                        if (isPointSelected(ctx)) return '#ffffff';
+                        if (isHeavyDrop(ctx)) return '#ef4444';
+                        return baseColor;
+                    },
+                    pointBorderColor: (ctx) => {
+                        if (isPointSelected(ctx)) return '#ef4444';
+                        if (isHeavyDrop(ctx)) return '#ffffff';
+                        return baseColor;
+                    },
+                    pointBorderWidth: (ctx) => (isPointSelected(ctx) || isHeavyDrop(ctx)) ? 2 : 1
+                });
+                colorIdx++;
+            });
+            myChart.update();
+        }
+
+        function updateModalAnalytics(filteredHistory, seriesValues) {
+            const burnBadge = document.getElementById('burnRateStat');
+            const validPts = seriesValues.filter(v => v !== null && v !== undefined && !isNaN(v));
+            if (filteredHistory.length < 2 || validPts.length < 2) {
+                burnBadge.style.display = 'none';
+                return;
+            }
+            let totalBurn = 0;
+            let maxStepDrop = 0;
+            for (let i = 1; i < seriesValues.length; i++) {
+                if (seriesValues[i - 1] !== null && seriesValues[i] !== null) {
+                    const d = seriesValues[i - 1] - seriesValues[i];
+                    if (d > 0) {
+                        totalBurn += d;
+                        if (d > maxStepDrop) maxStepDrop = d;
+                    }
+                }
+            }
+            const startMs = parseChartDate(filteredHistory[0].time).getTime();
+            const endMs = parseChartDate(filteredHistory[filteredHistory.length - 1].time).getTime();
+            const spanHours = Math.max((endMs - startMs) / (1000 * 60 * 60), 0.16);
+            const avgHourly = totalBurn / spanHours;
+
+            if (currentChartMode === 'burn') {
+                const useDailyBuckets = shouldUseDailyBurnBuckets();
+                const rawTimestamps = filteredHistory.map(h => h.time);
+                const agg = aggregateSeriesIntoBurnBuckets(rawTimestamps, { main: seriesValues }, useDailyBuckets);
+                const maxBucketBurn = agg.series.main.length > 0 ? Math.max(...agg.series.main) : 0;
+                const unitLabel = useDailyBuckets ? 'Peak Day' : 'Peak Hour';
+                burnBadge.innerText = `Avg: ${avgHourly.toFixed(2)} GB/h • ${unitLabel}: -${maxBucketBurn.toFixed(2)} GB`;
+            } else {
+                burnBadge.innerText = `Avg: ${avgHourly.toFixed(2)} GB/h • Peak: -${maxStepDrop.toFixed(2)} GB`;
+            }
+            burnBadge.style.display = 'none';
+        }
+
+        function renderSingleLineChart(filteredHistory) {
+            const usageBadge = document.getElementById('usageStat');
+            usageBadge.dataset.active = 'false';
+            const isBurnMode = currentChartMode === 'burn';
+            const useDailyBuckets = shouldUseDailyBurnBuckets();
+            const rawTimestamps = filteredHistory.map(item => item.time);
+            
+            let datasets = [];
+            const colors = ['#a855f7', '#ef4444', '#38bdf8', '#10b981', '#f59e0b', '#64748b'];
+            
+            let planNames = new Set();
+            if (currentActivePlan) {
+                planNames.add(currentActivePlan); 
+            } else {
+                filteredHistory.forEach(h => {
+                    if (h.plans) Object.keys(h.plans).forEach(k => planNames.add(k));
+                });
+            }
+
+            const isMultiPlanStacked = isBurnMode || (!currentActivePlan && planNames.size > 1);
+            myChart.options.scales.x.stacked = isMultiPlanStacked;
+            myChart.options.scales.x.ticks.display = isBurnMode;
+            myChart.options.scales.y.stacked = isMultiPlanStacked;
+            myChart.options.scales.y.beginAtZero = isMultiPlanStacked;
+            myChart.options.scales.y.min = isMultiPlanStacked ? 0 : undefined;
+
+            if (planNames.size > 0) {
+                const rawSeriesByPlan = {};
+                planNames.forEach(planName => {
+                    rawSeriesByPlan[planName] = filteredHistory.map(item => {
+                        return item.plans && item.plans[planName] !== undefined ? item.plans[planName] : null;
+                    });
+                });
+
+                let finalLabels = rawTimestamps;
+                let finalSeriesByPlan = rawSeriesByPlan;
+                if (isBurnMode) {
+                    const agg = aggregateSeriesIntoBurnBuckets(rawTimestamps, rawSeriesByPlan, useDailyBuckets);
+                    finalLabels = agg.labels;
+                    finalSeriesByPlan = agg.series;
+                }
+
+                myChart.data.labels = finalLabels.map(l => String(l).replace(/(\d{1,2}):(\d{2})$/, (_, h, m) => `${(parseInt(h, 10) % 12) || 12}:${m} ${parseInt(h, 10) >= 12 ? "PM" : "AM"}`));
+
+                let colorIdx = 0;
+                planNames.forEach(planName => {
+                    const planData = rawSeriesByPlan[planName];
+                    const plotData = finalSeriesByPlan[planName];
+                    
+                    if (currentActivePlan && planData.some(d => d !== null)) {
+                        let spent = 0;
+                        for (let i = 1; i < planData.length; i++) {
+                            if (planData[i - 1] !== null && planData[i] !== null && planData[i - 1] > planData[i]) {
+                                spent += (planData[i - 1] - planData[i]);
+                            }
+                        }
+                        usageBadge.innerText = `Spent: ${spent.toFixed(2)} GB`;
+                        usageBadge.dataset.active = 'true';
+                        if (selectedDataPoints.length === 0) usageBadge.style.display = 'inline-block';
+                        updateModalAnalytics(filteredHistory, planData);
+                    }
+
+                    const baseColor = colors[colorIdx % colors.length];
+
+                    datasets.push({
+                        label: planName,
+                        data: plotData,
+                        borderColor: baseColor,
+                        backgroundColor: isBurnMode ? baseColor + 'b3' : (isMultiPlanStacked ? baseColor + '38' : baseColor + '22'),
+                        borderWidth: isBurnMode ? 1 : 2,
+                        borderRadius: isBurnMode ? 4 : 0,
+                        fill: isBurnMode ? true : (isMultiPlanStacked ? (datasets.length === 0 ? 'origin' : '-1') : true),
+                        tension: 0.3,
+                        spanGaps: true,
+                        pointRadius: (ctx) => {
+                            if (isBurnMode) return 0;
+                            if (isPointSelected(ctx)) return 7;
+                            if (isHeavyDrop(ctx)) return 8;
+                            return 2;
+                        },
+                        pointBackgroundColor: (ctx) => {
+                            if (isPointSelected(ctx)) return '#ffffff';
+                            if (isHeavyDrop(ctx)) return '#ef4444';
+                            return baseColor;
+                        },
+                        pointBorderColor: (ctx) => {
+                            if (isPointSelected(ctx)) return '#ef4444';
+                            if (isHeavyDrop(ctx)) return '#ffffff';
+                            return baseColor;
+                        },
+                        pointBorderWidth: (ctx) => (isPointSelected(ctx) || isHeavyDrop(ctx)) ? 2 : 1
+                    });
+                    colorIdx++;
+                });
+                
+                if (!currentActivePlan && filteredHistory.length > 0) {
+                    const chartData = filteredHistory.map(item => item.remain);
+                    let spent = 0;
+                    for (let i = 1; i < chartData.length; i++) {
+                        if (chartData[i - 1] > chartData[i]) spent += (chartData[i - 1] - chartData[i]);
+                    }
+                    usageBadge.innerText = `Spent: ${spent.toFixed(2)} GB`;
+                    usageBadge.dataset.active = 'true';
+                    if (selectedDataPoints.length === 0) usageBadge.style.display = 'inline-block';
+                    updateModalAnalytics(filteredHistory, chartData);
+                }
+
+            } else {
+                const rawTotals = filteredHistory.map(item => item.remain);
+                if (filteredHistory.length > 0) {
+                    const spent = (Math.max(...rawTotals) - Math.min(...rawTotals)).toFixed(2);
+                    usageBadge.innerText = `Spent: ${spent} GB`;
+                    usageBadge.dataset.active = 'true';
+                    if (selectedDataPoints.length === 0) usageBadge.style.display = 'inline-block';
+                    updateModalAnalytics(filteredHistory, rawTotals);
+                }
+                
+                let finalLabels = rawTimestamps;
+                let plotData = rawTotals;
+                if (isBurnMode) {
+                    const agg = aggregateSeriesIntoBurnBuckets(rawTimestamps, { total: rawTotals }, useDailyBuckets);
+                    finalLabels = agg.labels;
+                    plotData = agg.series.total;
+                }
+
+                myChart.data.labels = finalLabels.map(l => String(l).replace(/(\d{1,2}):(\d{2})$/, (_, h, m) => `${(parseInt(h, 10) % 12) || 12}:${m} ${parseInt(h, 10) >= 12 ? "PM" : "AM"}`));
+                datasets.push({
+                    label: isBurnMode ? 'Consumed (GB)' : 'Total Remaining (GB)',
+                    data: plotData,
+                    borderColor: '#38bdf8',
+                    backgroundColor: isBurnMode ? '#38bdf8b3' : 'rgba(56, 189, 248, 0.1)',
+                    borderWidth: isBurnMode ? 1 : 2,
+                    borderRadius: isBurnMode ? 4 : 0,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: (ctx) => {
+                        if (isBurnMode) return 0;
+                        if (isPointSelected(ctx)) return 7;
+                        if (isHeavyDrop(ctx)) return 8;
+                        return 3;
+                    },
+                    pointBackgroundColor: (ctx) => {
+                        if (isPointSelected(ctx)) return '#ffffff';
+                        if (isHeavyDrop(ctx)) return '#ef4444';
+                        return '#10b981';
+                    },
+                    pointBorderColor: (ctx) => {
+                        if (isPointSelected(ctx)) return '#ef4444';
+                        if (isHeavyDrop(ctx)) return '#ffffff';
+                        return '#38bdf8';
+                    },
+                    pointBorderWidth: (ctx) => (isPointSelected(ctx) || isHeavyDrop(ctx)) ? 2 : 1
+                });
+            }
+
+            myChart.data.datasets = datasets;
+            myChart.update();
+        }
+
+        function updateChartRange(hours) {
+            currentChartHours = hours;
+            clearChartSelection(); 
+            document.getElementById('daySelector').value = "";
+            document.querySelectorAll('.time-filters .filter-btn').forEach(b => b.classList.remove('active'));
+            if(document.getElementById('btn-' + hours)) document.getElementById('btn-' + hours).classList.add('active');
+            updateChartModeButtonText();
+
+            if (currentActiveLine === 'global') {
+                renderGlobalChart(hours);
+                return;
+            }
+
+            const fullHistory = globalDataStore[currentActiveLine].history;
+            let filteredHistory = fullHistory;
+
+            if (hours !== 'all') {
+                const lastDate = parseChartDate(fullHistory[fullHistory.length - 1].time);
+                const cutoff = new Date(lastDate.getTime() - (hours * 60 * 60 * 1000));
+                filteredHistory = fullHistory.filter(item => parseChartDate(item.time) >= cutoff);
+            }
+            renderSingleLineChart(filteredHistory);
+        }
+
+        function filterBySpecificDay(dayString) {
+            clearChartSelection();
+            if (!dayString) { updateChartRange(24); return; }
+            document.querySelectorAll('.time-filters .filter-btn').forEach(b => b.classList.remove('active'));
+            updateChartModeButtonText();
+            
+            const fullHistory = globalDataStore[currentActiveLine].history;
+            const filteredHistory = fullHistory.filter(item => item.time.startsWith(dayString));
+            renderSingleLineChart(filteredHistory);
+        }
+
+        function closeModal() { document.getElementById('chartModal').style.display = 'none'; }
+        
+        window.onclick = function(e) { 
+            if (e.target === document.getElementById('chartModal')) closeModal(); 
+            if (e.target === document.getElementById('settingsModal')) closeSettings();
+        }
+
+        // --- Application Bootstrap ---
+        fetchAndRenderData();
+        scheduleNextUpdate();
+    </script>
+</body>
+</html>
