@@ -2,6 +2,9 @@
 
 A self-hosted real-time quota tracking dashboard and Prometheus metrics exporter for Telecom Egypt (WE) fixed broadband lines. It polls account balances on a jittered schedule, caches live sessions to minimize authentication requests, calculates start-of-day intraday pacing, and exposes structured metrics for Grafana.
 
+<img width="1622" height="929" alt="image" src="https://github.com/user-attachments/assets/f7ca06c9-bbff-4fc7-9119-cc58997634bc" />
+
+
 ## Features
 
 ### Quota Tracking and Pacing
