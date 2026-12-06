@@ -8,6 +8,8 @@ RUN pip install --no-cache-dir curl_cffi requests flask
 
 COPY tracker.py /app/tracker.py
 
+COPY html/ /app/html/
+
 EXPOSE 80
 
 CMD ["python", "tracker.py"]

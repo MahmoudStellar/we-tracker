@@ -1,6 +1,6 @@
 services:
   we-tracker:
-    build: .
+    image: ghcr.io/mahmoudstellar/we-tracker:latest
     container_name: we-tracker
     restart: unless-stopped
     ports:
@@ -11,7 +11,6 @@ services:
       - TZ=Africa/Cairo
     volumes:
       - ./data:/app/data
-      - ./html:/app/html
     depends_on:
       - flaresolverr
 
