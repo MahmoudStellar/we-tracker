@@ -72,7 +72,7 @@ services:
       - "8191:8191"
 
   we-tracker:
-    build: .
+    image: ghcr.io/mahmoudstellar/we-tracker:latest
     container_name: we-tracker
     restart: unless-stopped
     depends_on:
@@ -81,7 +81,6 @@ services:
       - "9080:80"
     volumes:
       - ./data:/app/data
-      - ./html:/app/html
     environment:
       - TZ=Africa/Cairo
       - USE_FLARESOLVERR=true
